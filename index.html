@@ -37,6 +37,22 @@
 <section class="box"><div class="secttitle">4. Cronômetro de descanso</div><div class="row"><span class="hint" id="timer-origin">Pronto para começar</span><strong id="series-count">0/4 séries</strong></div><div class="clock" id="clock">01:30</div><div class="timer-state" id="timer-state">Ao terminar uma série, toque em Iniciar descanso.</div><div class="progress"><div id="progress-fill"></div></div><button class="btn primary full" id="start">INICIAR DESCANSO APÓS A SÉRIE</button><div class="buttons3" style="margin-top:8px"><button class="btn" id="pause">Pausar</button><button class="btn" id="reset">Reiniciar tempo</button><button class="btn" id="test">Testar som</button></div><div class="buttons2"><button class="btn" id="minus">− Corrigir série</button><button class="btn" id="plus">+ Adicionar série</button></div><label class="choice"><input type="checkbox" id="beep" checked>5 bips curtos nos últimos segundos + bip final de 2 s</label><p class="hint">O cronômetro avança de exercício ao iniciar o descanso após a última série, se os dados estiverem preenchidos. O som não é garantido com iPhone bloqueado ou com a página suspensa.</p></section>
 <section class="box"><div class="secttitle">5. Registrar resultado</div><div class="fieldgrid"><div><label class="inlabel" for="kg">Carga (kg)</label><input type="text" inputmode="decimal" id="kg" placeholder="Ex.: 25"></div><div><label class="inlabel" for="reps">Repetições / tempo</label><input type="text" id="reps" placeholder="12/12/10"></div></div><label class="choice"><input type="checkbox" id="body">Peso corporal / sem carga adicional</label><label class="choice"><input type="checkbox" id="sub">Estou usando aparelho ou exercício substituto</label><div id="sub-wrap" hidden><label class="inlabel" for="sub-name">Nome da substituição</label><input type="text" id="sub-name" placeholder="Ex.: abdominal deitado"></div><div class="notice" id="notice" aria-live="polite"></div><button class="btn primary full" id="finish-pending" hidden>CONCLUIR E AVANÇAR</button><button class="btn full" id="manual">Adicionar registro manual</button><p class="hint">Você pode digitar sem o formulário saltar na tela. Uma série é sinalizada ao iniciar descanso, não verificada automaticamente.</p></section>
 <section class="box"><div class="row"><strong>6. Registros da sessão</strong><span class="smallpill" id="total">0/32</span></div><div class="records" id="records"><p class="hint">Nenhum exercício registrado.</p></div></section>
+<section class="box" id="fechamento-rodada" aria-labelledby="fechamento-titulo" style="border-color:#8dc6c0">
+  <div class="secttitle" id="fechamento-titulo">7. Histórico automático e relatório por rodada</div>
+  <p class="hint" style="margin-top:0">Ao finalizar cada treino, suas oito execuções são arquivadas no iPhone sem apagar o histórico anterior. Ao finalizar o D, a rodada A/B/C/D gera um backup JSON completo para guardar e enviar ao ChatGPT.</p>
+  <div class="row" style="margin:10px 0"><strong id="round-number">Rodada 2</strong><span class="smallpill" id="current-train-completion">A: 0/8</span></div>
+  <div id="round-trains" class="grid4" style="gap:6px;margin:8px 0 10px" aria-label="Treinos já arquivados nesta rodada"></div>
+  <button class="btn primary full" type="button" id="close-train">FINALIZAR TREINO A E ARQUIVAR</button>
+  <div id="round-message" class="hint" aria-live="polite" style="margin-top:9px">O treino só será fechado quando os oito exercícios estiverem completos.</div>
+  <div id="round-report-actions" hidden style="margin-top:12px;border-top:1px solid var(--border);padding-top:12px">
+    <strong id="round-ready-title">Relatório de rodada pronto</strong>
+    <p class="hint">Inclui os quatro treinos e os dados históricos disponíveis. O arquivo pode ser usado para restaurar o aplicativo e para análise no ChatGPT.</p>
+    <button class="btn primary full" type="button" id="download-round-report">BAIXAR BACKUP COMPLETO (JSON)</button>
+    <button class="btn full" type="button" id="share-round-report">COMPARTILHAR RELATÓRIO / SALVAR EM ARQUIVOS</button>
+    <button class="btn full" type="button" id="copy-round-report">COPIAR RESUMO DA RODADA PARA O CHAT</button>
+  </div>
+  <p class="hint" style="margin-bottom:0;margin-top:10px">O aplicativo não envia arquivos ao ChatGPT automaticamente. Escolha Compartilhar ou salve em Arquivos/iCloud Drive e anexe o JSON na conversa.</p>
+</section>
 <section class="box"><div class="secttitle">Proteção e compartilhamento — Ciclo 3</div><p id="progress-text" class="hint">Salvamento local automático, quando permitido pelo navegador.</p><button class="btn primary full" id="copy">COPIAR PROGRESSO PARA O CHAT</button><button class="btn full" id="backup">BAIXAR BACKUP (JSON)</button><button class="btn full" id="import-button">RECUPERAR BACKUP ANTERIOR</button><input id="import-file" type="file" accept=".json,application/json" hidden><p class="hint">Se abrir o arquivo novamente ou trocar de aparelho, use Recuperar backup para restaurar a sessão. O salvamento local pode não funcionar no visualizador de arquivos do iPhone.</p><div class="line"></div><div class="secttitle">Histórico oficial e próxima rodada</div>
 <p class="hint">Importe as rodadas enviadas pelo ChatGPT sem substituir seus registros locais. Use o arquivo JSON de importação de rodada, que é diferente do backup completo.</p>
 <button class="btn primary full" id="merge-round">IMPORTAR RODADA EM JSON (SEM APAGAR)</button>
@@ -44,7 +60,7 @@
 <button class="btn full" id="ready-next">PREPARAR NOVA RODADA — TREINO A</button>
 <div id="official-status" class="hint" aria-live="polite" style="margin-top:10px">Nenhuma rodada oficial importada ainda.</div><div id="official-history" class="hint" style="margin-top:5px"></div>
 <button class="btn full" id="new">INICIAR NOVA SESSÃO</button><textarea id="copy-area" class="text-export" aria-label="Resumo do treino"></textarea><div id="copy-notice" class="hint" style="margin-top:9px"></div></section>
-<footer class="footer">Programa aprovado em 22/11/2026. Versão 1.3 (importação sem apagar histórico + gerador de ficha em PDF), com proteção de rascunhos e importação de backup. O histórico do Ciclo 2 não é alterado por este diário. Confira execução, estabilidade lombar e recuperação. Se houver dor, interrompa o exercício.</footer>
+<footer class="footer">Programa aprovado em 22/11/2026. Versão 1.4 (histórico por treino + fechamento da rodada D + backup para análise), com proteção de rascunhos e importação de backup. O histórico do Ciclo 2 não é alterado por este diário. Confira execução, estabilidade lombar e recuperação. Se houver dor, interrompa o exercício.</footer>
 </main>
 <script>
 'use strict';
@@ -92,7 +108,7 @@ function formatTimer(n){let s=Math.max(0,Math.ceil(Number(n)||0));return String(
 function updateTimer(){const t=state.timer;if(!t.running)return;const r=Math.max(0,Math.ceil((t.deadline-Date.now())/1000));t.remaining=r;if(!r){t.running=false;t.paused=false;persist();}if(t.running&&r<=6)queueCountdownAudio()}
 function paintTimer(){const t=state.timer;updateTimer();const selected=getExercise(state.selected);const own=t.running||t.paused||t.code===state.selected;const seconds=(t.running||t.paused)?t.remaining:(own&&t.remaining>0?t.remaining:selected.rest);$('clock').textContent=formatTimer(seconds);$('clock').classList.toggle('danger',t.running&&t.remaining<=5&&t.remaining>0);const n=getSet(state.selected);$('series-count').textContent=n+'/'+selected.series+' séries';$('progress-fill').style.width=(Math.min(100,100*n/selected.series))+'%';$('timer-origin').textContent=t.running||t.paused?'Descanso referente a '+t.code:'Descanso previsto: '+selected.rest+' s';$('start').textContent=t.paused?'CONTINUAR DESCANSO':'INICIAR DESCANSO APÓS A SÉRIE';if(t.running)$('timer-state').textContent=t.remaining<=5?'Últimos segundos — aviso sonoro':'Descanso em andamento';else if(t.paused)$('timer-state').textContent='Descanso pausado';else if(state.pending[state.selected])$('timer-state').textContent='Última série sinalizada: falta confirmar os dados';else $('timer-state').textContent=n>=selected.series?'Séries sinalizadas para este exercício':'Pronto para iniciar próximo descanso'}
 function renderRecord(rec){const e=getExercise(rec.code);return `<div class="record"><div><div class="entry">${rec.code} · ${rec.body?'Peso corporal':formatKg(rec.kg)+' kg'} · ${esc(rec.reps)}${e.time?' s':' rep.'}</div><div class="note">${esc(e.name)}</div><div class="note">${rec.sets} série(s) sinalizada(s)${rec.sub?' · Substituição: '+esc(rec.sub):''} · ${gymName(rec.gym)}</div><div class="note">${rec.complete?'Conclusão sinalizada':'Registro manual parcial'}</div></div><button class="delete" data-delete="${rec.code}">Excluir</button></div>`}
-function paintRecords(){const rs=Object.values(state.records).sort((a,b)=>a.code.localeCompare(b.code));$('total').textContent=rs.length+'/32';$('records').innerHTML=rs.length?rs.map(renderRecord).join(''):'<p class="hint">Nenhum exercício registrado nesta sessão.</p>';document.querySelectorAll('[data-number]').forEach(b=>b.classList.toggle('complete',Boolean(state.records[b.dataset.number])))}
+function paintRecords(){const rs=Object.values(state.records).sort((a,b)=>a.code.localeCompare(b.code));$('total').textContent=rs.length+'/32';$('records').innerHTML=rs.length?rs.map(renderRecord).join(''):'<p class="hint">Nenhum exercício registrado nesta sessão.</p>';document.querySelectorAll('[data-number]').forEach(b=>b.classList.toggle('complete',Boolean(state.records[b.dataset.number])));renderRoundPanel()}
 function makeRecord(code,complete=true){const d=draftFor(code);return {code,kg:d.body?null:Number(String(d.kg).replace(',','.')),body:d.body,reps:d.reps.trim(),sub:d.sub?d.subName.trim():'',gym:d.gym||state.gym,sets:getSet(code),complete,ts:new Date().toISOString()}}
 function advance(code){const i=Number(code.slice(1));if(i<8)choice(code[0]+(i+1));else{choice(code);notice('Treino '+code[0]+' sinalizado como concluído. Copie os registros para a conversa.')}}
 function complete(code){if(!checkValid(code)){state.pending[code]=true;if(state.selected===code){notice('Última série: preencha carga e repetições; depois toque em CONCLUIR E AVANÇAR.',true);$('finish-pending').hidden=false;$('finish-pending').disabled=true;}return false;}state.records[code]=makeRecord(code,true);delete state.pending[code];persist();advance(code);return true}
@@ -171,6 +187,134 @@ $('ready-next').addEventListener('click',()=>{
   const officialRounds=state.officialRounds||[];const gym=state.gym;
   stopAudio();state=emptyState();state.gym=gym;state.archive=archives;state.officialRounds=officialRounds;state.selected='A1';
   persist();renderTabs();renderSelected();officialSummary();$('copy-notice').textContent='Treino A aberto para a próxima rodada: 0 séries e campos vazios. Histórico oficial preservado.';
+});
+
+
+// Versão 1.4: fechamento de sessões independentes e relatório completo após D.
+function archivedTrainsForRound(round){
+  return (state.archive||[]).filter(a=>a&&a.cycle===3&&a.round===round&&/^[ABCD]$/.test(a.train||'')&&a.records&&Object.keys(a.records).length===8);
+}
+function activeRoundNumber(){
+  const officialMax=Math.max(0,...(state.officialRounds||[]).map(r=>Number(r.round)||0));
+  const localMax=Math.max(0,...(state.archive||[]).filter(a=>a.cycle===3).map(a=>Number(a.round)||0));
+  const maximum=Math.max(officialMax,localMax);
+  if(maximum===0)return 1;
+  const local=archivedTrainsForRound(maximum);
+  if(local.length>0&&!['A','B','C','D'].every(t=>local.some(a=>a.train===t)))return maximum;
+  return maximum+1;
+}
+function completedExerciseCodes(train){
+  return PLAN[train].filter(e=>{const r=state.records[e.code];return r&&r.complete===true&&Number(r.sets)===e.series}).map(e=>e.code);
+}
+function validForClose(train){
+  const expected=PLAN[train].map(e=>e.code);
+  if(completedExerciseCodes(train).length!==8)return false;
+  return expected.every(code=>{const r=state.records[code];return r&&String(r.reps||'').length>0&&(r.body?r.kg===null:(typeof r.kg==='number'&&Number.isFinite(r.kg)&&r.kg>0));});
+}
+function formatDateLocal(date){
+  const d=new Date(date);
+  if(!Number.isFinite(d.getTime()))return new Date().toLocaleDateString('en-CA');
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+function notifyRound(msg,err=false){$('round-message').textContent=msg;$('round-message').style.color=err?'var(--alert)':'var(--muted)';}
+function roundData(round){
+  const sessions=archivedTrainsForRound(round);
+  const ordered=['A','B','C','D'].map(t=>sessions.find(s=>s.train===t)).filter(Boolean);
+  const totalExercises=ordered.reduce((sum,s)=>sum+Object.keys(s.records||{}).length,0);
+  const totalSets=ordered.reduce((sum,s)=>sum+Object.values(s.records||{}).reduce((a,r)=>a+Number(r.sets||0),0),0);
+  return {round,completed:ordered.length===4,sessions:ordered.map(s=>({train:s.train,date:s.date,gym:s.gym,closedAt:new Date(s.closed).toISOString(),records:s.records})),totalExercises,totalSets};
+}
+function createRoundExport(round){
+  const analysis=roundData(round);
+  const savedAt=new Date().toISOString();
+  return {version:'Ciclo 3',savedAt,analysisRound:analysis,analysisInstructions:{goal:'Hipertrofia geral com estímulos adicionais de bíceps e tríceps; respeitar estabilidade lombar',scope:'Comparar a rodada exportada com as referências existentes em state.officialRounds e state.archive.',cautions:['Não alterar o histórico do Ciclo 2.','Não presumir distribuição de repetições quando houver um valor único.','Séries são sinalizadas ao iniciar o descanso.','Comparar cargas somente entre exercícios, aparelhos e regulagens equivalentes.','Considerar substituições e diferenças de unidade.','Não recomendar troca de ciclo a partir de uma única variação de carga.']},state};
+}
+function generateExportName(round){return 'BACKUP_E_ANALISE_CICLO_3_RODADA_'+round+'_'+formatDateLocal(Date.now())+'.json';}
+function exportFileFor(round){const json=JSON.stringify(createRoundExport(round),null,2);return new File([json],generateExportName(round),{type:'application/json'});}
+function downloadExport(round){
+  const exportObject=createRoundExport(round);
+  const blob=new Blob([JSON.stringify(exportObject,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=generateExportName(round);document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+  notifyRound('Backup completo solicitado. Guarde o arquivo em Arquivos ou iCloud Drive; a versão anterior do histórico permanece no aplicativo.');
+}
+function roundSummaryText(round){
+  const r=roundData(round);
+  let msg='DIÁRIO OFICIAL DE MUSCULAÇÃO — CICLO 3\nRELATÓRIO PARA ANÁLISE — RODADA '+round+'\n'+r.sessions.length+' sessões, '+r.totalExercises+' exercícios, '+r.totalSets+' séries sinalizadas.\n';
+  for(const session of r.sessions){
+    msg+='\nTREINO '+session.train+' — '+session.date+' — '+gymName(session.gym)+'\n';
+    for(const record of Object.values(session.records).sort((a,b)=>a.code.localeCompare(b.code))){
+      const ex=getExercise(record.code);msg+=record.code+' — '+ex.name+' — '+(record.body?'Peso corporal':formatKg(record.kg)+' kg')+' — '+record.reps+(ex.time?' segundos':' repetições')+' — '+record.sets+' séries'+(record.sub?' — Substituição: '+record.sub:'')+'\n';
+    }
+  }
+  msg+='\nSolicito análise da progressão versus rodadas anteriores, especialmente bíceps e tríceps, observando aparelhos, execução, fadiga e lombar. Não inventar resultados ausentes nem modificar a ficha sem minha aprovação.';
+  return msg;
+}
+async function shareExport(round){
+  try{
+    const file=exportFileFor(round);
+    if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
+      await navigator.share({files:[file],title:'Diário de Musculação — Rodada '+round,text:'Backup e relatório para análise da evolução dos treinos A/B/C/D.'});
+      notifyRound('A opção de compartilhamento foi aberta. Confira se você salvou ou enviou o arquivo.');
+    }else{downloadExport(round);notifyRound('Este navegador não oferece compartilhamento de arquivos; o download foi solicitado. Salve em Arquivos/iCloud Drive.');}
+  }catch(err){
+    if(err&&err.name==='AbortError'){notifyRound('Compartilhamento cancelado. O backup continua disponível para baixar.');return;}
+    downloadExport(round);notifyRound('O compartilhamento não foi concluído; o download foi solicitado.');
+  }
+}
+function renderRoundPanel(){
+  const round=activeRoundNumber();
+  const archived=archivedTrainsForRound(round);
+  const selected=state.selected[0];
+  const complete=completedExerciseCodes(selected).length;
+  $('round-number').textContent='Rodada '+round;
+  $('current-train-completion').textContent=selected+': '+complete+'/8';
+  $('round-trains').innerHTML=['A','B','C','D'].map(t=>{
+    const entry=archived.find(s=>s.train===t);
+    return '<div style="padding:8px 5px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:12px;background:'+(entry?'var(--soft)':'transparent')+'"><strong>'+t+'</strong><br>'+(entry?'✓ Arquivado':'Pendente')+'</div>';
+  }).join('');
+  $('close-train').textContent='FINALIZAR TREINO '+selected+' E ARQUIVAR'+(selected==='D'?' + GERAR BACKUP':'');
+  $('close-train').disabled=!validForClose(selected)||archived.some(a=>a.train===selected);
+  const previous=state.lastFinishedRound;
+  const ready=previous&&Number(previous.round)>0&&roundData(Number(previous.round)).completed;
+  $('round-report-actions').hidden=!ready;
+  if(ready){const details=roundData(Number(previous.round));$('round-ready-title').textContent='Rodada '+previous.round+' concluída — '+details.totalExercises+' exercícios e '+details.totalSets+' séries. Relatório disponível.';}
+}
+function closeTrainAndArchive(){
+  const train=state.selected[0],round=activeRoundNumber();
+  if(!validForClose(train)){notifyRound('Faltam registros completos: confira os oito exercícios e suas séries antes de fechar.',true);return;}
+  const prior=archivedTrainsForRound(round);
+  if(prior.some(a=>a.train===train)){notifyRound('Este treino já foi arquivado nesta rodada. Evite lançar a mesma sessão duas vezes.',true);return;}
+  if(train==='D'&&!['A','B','C'].every(t=>prior.some(a=>a.train===t))){notifyRound('Para concluir a rodada, arquive primeiro A, B e C. Nenhum registro foi apagado.',true);return;}
+  const recs={};const series={};const drafts={};
+  for(const e of PLAN[train]){
+    recs[e.code]=JSON.parse(JSON.stringify(state.records[e.code]));
+    series[e.code]=state.sets[e.code];drafts[e.code]=state.drafts[e.code]||{};
+  }
+  const times=Object.values(recs).map(r=>Date.parse(r.ts||'')).filter(Number.isFinite);
+  const stamp=times.length?Math.max(...times):Date.now();
+  const session={id:'C3-local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),cycle:3,round,train,date:formatDateLocal(stamp),gym:recs[train+'1'].gym,created:Math.min(...(times.length?times:[Date.now()])),closed:Date.now(),records:recs,sets:series,drafts,source:'Sessão encerrada e arquivada no aparelho'};
+  state.archive=state.archive||[];state.archive.push(session);
+  for(const e of PLAN[train]){delete state.records[e.code];delete state.sets[e.code];delete state.drafts[e.code];delete state.pending[e.code];}
+  state.created=Date.now();
+  state.selected=({A:'B1',B:'C1',C:'D1',D:'A1'})[train];
+  state.timer={code:'',deadline:0,running:false,paused:false,remaining:0,duration:0};stopAudio();
+  if(train==='D')state.lastFinishedRound={round,completedAt:new Date().toISOString()};
+  persist();renderTabs();renderSelected();officialSummary();renderRoundPanel();
+  if(train==='D'){
+    // O download acontece dentro do toque de finalização, para ser permitido pelo iPhone.
+    downloadExport(round);
+    notifyRound('Rodada '+round+' completa: backup gerado. Use COMPARTILHAR para enviar ao ChatGPT, ou salve o arquivo em Arquivos/iCloud Drive.');
+  }else notifyRound('Treino '+train+' da rodada '+round+' arquivado no iPhone. Próximo treino: '+state.selected[0]+'. Faça backup periódico por segurança.');
+}
+$('close-train').addEventListener('click',closeTrainAndArchive);
+$('download-round-report').addEventListener('click',()=>{if(state.lastFinishedRound)downloadExport(Number(state.lastFinishedRound.round));});
+$('share-round-report').addEventListener('click',()=>{if(state.lastFinishedRound)shareExport(Number(state.lastFinishedRound.round));});
+$('copy-round-report').addEventListener('click',async()=>{
+  if(!state.lastFinishedRound)return;
+  const message=roundSummaryText(Number(state.lastFinishedRound.round));
+  $('copy-area').value=message;$('copy-area').style.display='block';
+  try{await navigator.clipboard.writeText(message);notifyRound('Resumo copiado. Cole no ChatGPT; para análise completa, anexe o JSON também.');}
+  catch(_){$('copy-area').focus();$('copy-area').select();notifyRound('Copie o texto do campo exibido e cole no ChatGPT.');}
 });
 
 $('new').addEventListener('click',()=>{const r=Object.keys(state.records).length,hasDraft=Object.values(state.drafts).some(d=>d.kg||d.reps||d.subName),hasSets=Object.values(state.sets).some(n=>Number(n)>0);if((r||hasDraft||hasSets)&&!confirm('Existem dados preenchidos ou séries em andamento. COPIE O PROGRESSO ou faça o BACKUP antes de iniciar outra sessão. Deseja realmente limpar o formulário?'))return;const archive=state.archive||[];archive.push({created:state.created,closed:Date.now(),records:state.records,sets:state.sets,drafts:state.drafts});const gym=state.gym;const officialRounds=state.officialRounds||[];state=emptyState();state.gym=gym;state.archive=archive;state.officialRounds=officialRounds;stopAudio();renderTabs();renderSelected();persist();$('copy-area').style.display='none';});
