@@ -74,6 +74,7 @@
       const prev=latest[record.code];
       if(!prev||candidate.stamp>prev.stamp||(candidate.stamp===prev.stamp&&candidate.order>prev.order)) latest[record.code]=candidate;
     }
+    for(const round of state?.officialRounds||[])for(const r of Object.values(round?.records||{}))consider(r,validDate(round?.date));
     for(const a of state?.archive||[])for(const r of Object.values(a?.records||{}))consider(r,a.closed||a.created||0);
     for(const r of Object.values(state?.records||{}))consider(r,state.created||Date.now());
     return Object.fromEntries(Object.entries(latest).map(([k,v])=>[k,v.r]));

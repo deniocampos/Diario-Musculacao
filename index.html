@@ -37,8 +37,14 @@
 <section class="box"><div class="secttitle">4. Cronômetro de descanso</div><div class="row"><span class="hint" id="timer-origin">Pronto para começar</span><strong id="series-count">0/4 séries</strong></div><div class="clock" id="clock">01:30</div><div class="timer-state" id="timer-state">Ao terminar uma série, toque em Iniciar descanso.</div><div class="progress"><div id="progress-fill"></div></div><button class="btn primary full" id="start">INICIAR DESCANSO APÓS A SÉRIE</button><div class="buttons3" style="margin-top:8px"><button class="btn" id="pause">Pausar</button><button class="btn" id="reset">Reiniciar tempo</button><button class="btn" id="test">Testar som</button></div><div class="buttons2"><button class="btn" id="minus">− Corrigir série</button><button class="btn" id="plus">+ Adicionar série</button></div><label class="choice"><input type="checkbox" id="beep" checked>5 bips curtos nos últimos segundos + bip final de 2 s</label><p class="hint">O cronômetro avança de exercício ao iniciar o descanso após a última série, se os dados estiverem preenchidos. O som não é garantido com iPhone bloqueado ou com a página suspensa.</p></section>
 <section class="box"><div class="secttitle">5. Registrar resultado</div><div class="fieldgrid"><div><label class="inlabel" for="kg">Carga (kg)</label><input type="text" inputmode="decimal" id="kg" placeholder="Ex.: 25"></div><div><label class="inlabel" for="reps">Repetições / tempo</label><input type="text" id="reps" placeholder="12/12/10"></div></div><label class="choice"><input type="checkbox" id="body">Peso corporal / sem carga adicional</label><label class="choice"><input type="checkbox" id="sub">Estou usando aparelho ou exercício substituto</label><div id="sub-wrap" hidden><label class="inlabel" for="sub-name">Nome da substituição</label><input type="text" id="sub-name" placeholder="Ex.: abdominal deitado"></div><div class="notice" id="notice" aria-live="polite"></div><button class="btn primary full" id="finish-pending" hidden>CONCLUIR E AVANÇAR</button><button class="btn full" id="manual">Adicionar registro manual</button><p class="hint">Você pode digitar sem o formulário saltar na tela. Uma série é sinalizada ao iniciar descanso, não verificada automaticamente.</p></section>
 <section class="box"><div class="row"><strong>6. Registros da sessão</strong><span class="smallpill" id="total">0/32</span></div><div class="records" id="records"><p class="hint">Nenhum exercício registrado.</p></div></section>
-<section class="box"><div class="secttitle">Proteção e compartilhamento — Ciclo 3</div><p id="progress-text" class="hint">Salvamento local automático, quando permitido pelo navegador.</p><button class="btn primary full" id="copy">COPIAR PROGRESSO PARA O CHAT</button><button class="btn full" id="backup">BAIXAR BACKUP (JSON)</button><button class="btn full" id="import-button">RECUPERAR BACKUP ANTERIOR</button><input id="import-file" type="file" accept=".json,application/json" hidden><p class="hint">Se abrir o arquivo novamente ou trocar de aparelho, use Recuperar backup para restaurar a sessão. O salvamento local pode não funcionar no visualizador de arquivos do iPhone.</p><button class="btn full" id="new">INICIAR NOVA SESSÃO</button><textarea id="copy-area" class="text-export" aria-label="Resumo do treino"></textarea><div id="copy-notice" class="hint" style="margin-top:9px"></div></section>
-<footer class="footer">Programa aprovado em 22/11/2026. Versão 1.2 (gerador de ficha em PDF), com proteção de rascunhos e importação de backup. O histórico do Ciclo 2 não é alterado por este diário. Confira execução, estabilidade lombar e recuperação. Se houver dor, interrompa o exercício.</footer>
+<section class="box"><div class="secttitle">Proteção e compartilhamento — Ciclo 3</div><p id="progress-text" class="hint">Salvamento local automático, quando permitido pelo navegador.</p><button class="btn primary full" id="copy">COPIAR PROGRESSO PARA O CHAT</button><button class="btn full" id="backup">BAIXAR BACKUP (JSON)</button><button class="btn full" id="import-button">RECUPERAR BACKUP ANTERIOR</button><input id="import-file" type="file" accept=".json,application/json" hidden><p class="hint">Se abrir o arquivo novamente ou trocar de aparelho, use Recuperar backup para restaurar a sessão. O salvamento local pode não funcionar no visualizador de arquivos do iPhone.</p><div class="line"></div><div class="secttitle">Histórico oficial e próxima rodada</div>
+<p class="hint">Importe as rodadas enviadas pelo ChatGPT sem substituir seus registros locais. Use o arquivo JSON de importação de rodada, que é diferente do backup completo.</p>
+<button class="btn primary full" id="merge-round">IMPORTAR RODADA EM JSON (SEM APAGAR)</button>
+<input id="merge-round-file" type="file" accept=".json,application/json" hidden>
+<button class="btn full" id="ready-next">PREPARAR NOVA RODADA — TREINO A</button>
+<div id="official-status" class="hint" aria-live="polite" style="margin-top:10px">Nenhuma rodada oficial importada ainda.</div><div id="official-history" class="hint" style="margin-top:5px"></div>
+<button class="btn full" id="new">INICIAR NOVA SESSÃO</button><textarea id="copy-area" class="text-export" aria-label="Resumo do treino"></textarea><div id="copy-notice" class="hint" style="margin-top:9px"></div></section>
+<footer class="footer">Programa aprovado em 22/11/2026. Versão 1.3 (importação sem apagar histórico + gerador de ficha em PDF), com proteção de rascunhos e importação de backup. O histórico do Ciclo 2 não é alterado por este diário. Confira execução, estabilidade lombar e recuperação. Se houver dor, interrompa o exercício.</footer>
 </main>
 <script>
 'use strict';
@@ -46,7 +52,7 @@ const PLAN={"A":[{"code":"A1","name":"Chest press articulado","pegada":"Neutra/s
 const VERSION='ciclo3_oficial_v1';
 const $=id=>document.getElementById(id);
 const groupNames={A:'Peito + tríceps + bíceps',B:'Pernas + core/lombar',C:'Costas + bíceps + tríceps + antebraço',D:'Posterior + ombros + core/lombar'};
-const emptyState=()=>({selected:'A1',gym:'reduzida',drafts:{},sets:{},records:{},pending:{},timer:{code:'',deadline:0,running:false,paused:false,remaining:0,duration:0},beep:true,archive:[],created:Date.now()});
+const emptyState=()=>({selected:'A1',gym:'reduzida',drafts:{},sets:{},records:{},pending:{},timer:{code:'',deadline:0,running:false,paused:false,remaining:0,duration:0},beep:true,archive:[],officialRounds:[],created:Date.now()});
 let state=emptyState();let audioCtx=null;let scheduledNodes=[];let scheduledTimerId='';let lastNotice='';
 function getExercise(code){return PLAN[code[0]]?.find(x=>x.code===code)||PLAN.A[0]}
 function formatKg(v){return String(v).replace('.',',')}
@@ -59,7 +65,27 @@ function persist(){const payload=JSON.stringify(state);try{localStorage.setItem(
 function restore(){let raw=null;try{raw=localStorage.getItem(VERSION)}catch(_){}if(!raw){try{raw=sessionStorage.getItem(VERSION)}catch(_){}}if(raw){try{const o=JSON.parse(raw);if(o&&/^[ABCD][1-8]$/.test(o.selected)&&o.records&&o.drafts){state={...emptyState(),...o};$('save-status').textContent='Sessão recuperada do navegador';return;}}catch(_){}}$('save-status').textContent='Nova sessão — nenhum exercício concluído';}
 function choice(code){state.selected=code;draftFor(code);renderSelected();persist()}
 function notice(text,isError=false){$('notice').textContent=text||'';$('notice').classList.toggle('ok',!isError);$('notice').classList.toggle('bad',isError)}
-function syncText(){const code=state.selected,e=getExercise(code),d=draftFor(code);$('code').textContent=code;$('exercise-name').textContent=e.name;$('series-target').textContent=e.series+' × '+e.reps;$('pegada').textContent='Pegada/posição: '+e.pegada;$('video').href=e.video;$('last-kg').textContent=e.last===null?(e.body?'Peso corporal':'Sem referência'):formatKg(e.last)+' kg';$('last-reps').textContent=e.lastReps===null?'A definir':e.lastReps+(e.time?' s':' rep.');$('origin').textContent=(e.source?'Base: '+e.source+' · ':'')+(e.unit?'Unidade '+(e.unit==='reduzida'?'com aparelhos reduzidos':'principal')+'.':'Exercício novo; definir carga inicial.');$('exercise-note').textContent=e.note||'';$('kg').value=d.kg;$('kg').disabled=!!d.body;$('reps').value=d.reps;$('reps').placeholder=e.time?'40/40/45':'12/12/10';$('body').checked=d.body;$('sub').checked=d.sub;$('sub-wrap').hidden=!d.sub;$('sub-name').value=d.subName||'';$('beep').checked=state.beep;const radios=document.querySelectorAll('[name="gym"]');radios.forEach(r=>r.checked=r.value===state.gym);notice('');$('finish-pending').hidden=!state.pending[code];$('finish-pending').disabled=!!state.pending[code]&&!checkValid(code);$('progress-text').textContent='Progresso salvo por exercício e mantido ao alternar entre A/B/C/D. Use também o backup JSON.'}
+function bestHistorical(code){
+  const candidates=[];
+  function take(r,fallback,source){
+    if(!r||r.code!==code||!r.complete)return;
+    if(r.kg===null&&!r.body)return;
+    const stamp=Date.parse(r.ts||'')||Number(fallback)||0;
+    candidates.push({r,stamp,source});
+  }
+  for(const round of (state.officialRounds||[])){
+    const stamp=Date.parse(round.date)||0;
+    take(round.records?.[code],stamp,'Ciclo 3, rodada '+round.round+', '+round.date.split('-').reverse().join('/'));
+  }
+  for(const a of (state.archive||[]))take(a?.records?.[code],a.closed||a.created||0,'Sessão anterior (arquivo local)');
+  take(state.records?.[code],state.created||0,'Sessão atual');
+  const comparable=candidates.filter(x=>x.r.gym===state.gym);
+  const list=comparable.length?comparable:candidates;
+  list.sort((x,y)=>y.stamp-x.stamp);
+  if(!list.length)return null;
+  return {...list[0],sameGym:list[0].r.gym===state.gym};
+}
+function syncText(){const code=state.selected,e=getExercise(code),d=draftFor(code);$('code').textContent=code;$('exercise-name').textContent=e.name;$('series-target').textContent=e.series+' × '+e.reps;$('pegada').textContent='Pegada/posição: '+e.pegada;$('video').href=e.video;const latest=bestHistorical(code);$('last-kg').textContent=latest?(latest.r.body?'Peso corporal':formatKg(latest.r.kg)+' kg'):(e.last===null?(e.body?'Peso corporal':'Sem referência'):formatKg(e.last)+' kg');$('last-reps').textContent=latest?(latest.r.reps+(e.time?' s':' rep.')):(e.lastReps===null?'A definir':e.lastReps+(e.time?' s':' rep.'));$('origin').textContent=latest?('Base: '+latest.source+' · '+gymName(latest.r.gym)+(latest.r.sub?' · Substituição: '+latest.r.sub+' (não comparar com o exercício original)':'')+(!latest.sameGym?' · ATENÇÃO: outra unidade; comparar apenas aparelhos equivalentes':'')+'.'):(e.source?'Base: '+e.source+' · ':'')+(e.unit?'Unidade '+(e.unit==='reduzida'?'com aparelhos reduzidos':'principal')+'.':'Exercício novo; definir carga inicial.');$('exercise-note').textContent=e.note||'';$('kg').value=d.kg;$('kg').disabled=!!d.body;$('reps').value=d.reps;$('reps').placeholder=e.time?'40/40/45':'12/12/10';$('body').checked=d.body;$('sub').checked=d.sub;$('sub-wrap').hidden=!d.sub;$('sub-name').value=d.subName||'';$('beep').checked=state.beep;const radios=document.querySelectorAll('[name="gym"]');radios.forEach(r=>r.checked=r.value===state.gym);notice('');$('finish-pending').hidden=!state.pending[code];$('finish-pending').disabled=!!state.pending[code]&&!checkValid(code);$('progress-text').textContent='Progresso salvo por exercício e mantido ao alternar entre A/B/C/D. Use também o backup JSON.'}
 function renderSelected(){const code=state.selected;$('group-name').textContent=groupNames[code[0]];document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('chosen',b.dataset.tab===code[0]));$('numbers').innerHTML=Array.from({length:8},(_,i)=>{const x=code[0]+(i+1);return `<button data-number="${x}" class="${x===code?'chosen ':''}${state.records[x]?'complete':''}">${i+1}${state.records[x]?' ✓':''}</button>`}).join('');syncText();paintTimer();paintRecords()}
 function renderTabs(){$('tabs').innerHTML=['A','B','C','D'].map(t=>`<button data-tab="${t}" class="${state.selected[0]===t?'chosen':''}">${t}</button>`).join('')}
 function formatTimer(n){let s=Math.max(0,Math.ceil(Number(n)||0));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
@@ -93,9 +119,63 @@ $('copy').addEventListener('click',copySummary);$('backup').addEventListener('cl
 $('import-button').addEventListener('click',()=>{$('import-file').click()});
 $('import-file').addEventListener('change',async ev=>{const file=ev.target.files?.[0];if(!file)return;try{const text=await file.text(),p=JSON.parse(text);if(!p||p.version!=='Ciclo 3'||!p.state||!p.state.records||!p.state.drafts||!/^[ABCD][1-8]$/.test(p.state.selected||''))throw Error('Formato incompatível');if(Object.keys(state.records).length||Object.values(state.sets).some(Number)){if(!confirm('Há dados nesta sessão. Substituir pelos dados do backup importado?'))return;}stopAudio();state={...emptyState(),...p.state};renderTabs();renderSelected();persist();$('copy-notice').textContent='Backup importado com sucesso.';}catch(err){$('copy-notice').textContent='Não foi possível importar: '+String(err.message||err)}finally{ev.target.value=''}});
 
-$('new').addEventListener('click',()=>{const r=Object.keys(state.records).length,hasDraft=Object.values(state.drafts).some(d=>d.kg||d.reps||d.subName),hasSets=Object.values(state.sets).some(n=>Number(n)>0);if((r||hasDraft||hasSets)&&!confirm('Existem dados preenchidos ou séries em andamento. COPIE O PROGRESSO ou faça o BACKUP antes de iniciar outra sessão. Deseja realmente limpar o formulário?'))return;const archive=state.archive||[];archive.push({created:state.created,closed:Date.now(),records:state.records,sets:state.sets,drafts:state.drafts});const gym=state.gym;state=emptyState();state.gym=gym;state.archive=archive;stopAudio();renderTabs();renderSelected();persist();$('copy-area').style.display='none';});
+
+function officialSummary(){
+  const rounds=state.officialRounds||[];
+  const n=rounds.reduce((s,r)=>s+Object.keys(r.records||{}).length,0);
+  const k=rounds.reduce((s,r)=>s+Object.values(r.records||{}).reduce((a,b)=>a+Number(b.sets||0),0),0);
+  $('official-status').textContent=rounds.length?`Histórico oficial: ${rounds.length} sessão(ões), ${n} exercício(s), ${k} série(s) sinalizadas.`:'Nenhuma rodada oficial importada ainda.';
+  $('official-history').textContent=rounds.length?rounds.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.train.localeCompare(b.train)).map(r=>r.train+' em '+r.date.split('-').reverse().join('/')+' — '+Object.keys(r.records||{}).length+'/8').join(' | '):'';
+}
+function validateOfficialRound(r){
+  if(!r||typeof r!=='object'||!/^C3-[\w-]{4,70}$/.test(r.id||'')||!/^[ABCD]$/.test(r.train||'')||!/^20\d\d-\d\d-\d\d$/.test(r.date||''))throw Error('Identificação da rodada inválida.');
+  if(!r.records||typeof r.records!=='object'||Object.keys(r.records).length!==8)throw Error('Rodada precisa conter os oito exercícios.');
+  for(const [code,rec] of Object.entries(r.records)){
+    const ex=getExercise(code);
+    if(code[0]!==r.train||!/^[ABCD][1-8]$/.test(code)||rec.code!==code)throw Error('Código de exercício inválido.');
+    if(!Number.isInteger(rec.sets)||rec.sets<0||rec.sets>ex.series||!rec.complete)throw Error('Quantidade de séries ou conclusão incompatível: '+code);
+    if(!/^\d+(\/\d+)*$/.test(String(rec.reps||''))||String(rec.reps).length>90)throw Error('Repetições inválidas em '+code);
+    if(!['reduzida','principal'].includes(rec.gym))throw Error('Unidade inválida em '+code);
+    if(typeof rec.body!=='boolean'||(rec.body?rec.kg!==null:!(typeof rec.kg==='number'&&Number.isFinite(rec.kg)&&rec.kg>0)))throw Error('Carga inválida em '+code);
+    if(typeof rec.sub!=='string'||rec.sub.length>150)throw Error('Substituição inválida em '+code);
+  }
+}
+$('merge-round').addEventListener('click',()=>$('merge-round-file').click());
+$('merge-round-file').addEventListener('change',async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  try{
+    if(file.size>2_000_000)throw Error('Arquivo maior que o permitido.');
+    const input=JSON.parse(await file.text());
+    if(input.format!=='diario-ciclo3-rodadas-v1'||input.cycle!==3||!Array.isArray(input.rounds)||input.rounds.length<1||input.rounds.length>50)throw Error('Arquivo incompatível com a importação de rodadas.');
+    input.rounds.forEach(validateOfficialRound);
+    const existing=state.officialRounds||[];const existingIds=new Set(existing.map(x=>x.id));
+    let added=0,already=0,conflicts=0;
+    for(const r of input.rounds){
+      if(existingIds.has(r.id)){const old=existing.find(x=>x.id===r.id);if(JSON.stringify(old.records)!==JSON.stringify(r.records))conflicts++;else already++;}
+      else{existing.push(r);existingIds.add(r.id);added++;}
+    }
+    state.officialRounds=existing;
+    persist();renderSelected();officialSummary();
+    $('copy-notice').textContent=added+' sessão(ões) adicionada(s), '+already+' já importada(s). '+(conflicts?conflicts+' ID(s) conflitante(s) não substituído(s). Faça novo backup e confira.':'Registros locais anteriores preservados.');
+  }catch(err){$('copy-notice').textContent='Importação não realizada: '+String(err.message||err)}
+  finally{event.target.value=''}
+});
+$('ready-next').addEventListener('click',()=>{
+  if(!(state.officialRounds||[]).length){$('copy-notice').textContent='Importe a rodada oficial antes de iniciar a próxima.';return;}
+  const hasRecords=Object.keys(state.records||{}).length>0;
+  const hasSets=Object.values(state.sets||{}).some(n=>Number(n)>0);
+  const hasDraft=Object.values(state.drafts||{}).some(d=>d&&(d.kg||d.reps||d.subName));
+  if((hasRecords||hasSets||hasDraft)&&!confirm('A sessão atual contém dados. Eles serão ARQUIVADOS antes de abrir o Treino A vazio. Confirme somente após salvar seu backup JSON. Continuar?'))return;
+  const archives=state.archive||[];
+  if(hasRecords||hasSets||hasDraft)archives.push({created:state.created,closed:Date.now(),records:state.records,sets:state.sets,drafts:state.drafts,source:'Sessão arquivada na preparação de nova rodada'});
+  const officialRounds=state.officialRounds||[];const gym=state.gym;
+  stopAudio();state=emptyState();state.gym=gym;state.archive=archives;state.officialRounds=officialRounds;state.selected='A1';
+  persist();renderTabs();renderSelected();officialSummary();$('copy-notice').textContent='Treino A aberto para a próxima rodada: 0 séries e campos vazios. Histórico oficial preservado.';
+});
+
+$('new').addEventListener('click',()=>{const r=Object.keys(state.records).length,hasDraft=Object.values(state.drafts).some(d=>d.kg||d.reps||d.subName),hasSets=Object.values(state.sets).some(n=>Number(n)>0);if((r||hasDraft||hasSets)&&!confirm('Existem dados preenchidos ou séries em andamento. COPIE O PROGRESSO ou faça o BACKUP antes de iniciar outra sessão. Deseja realmente limpar o formulário?'))return;const archive=state.archive||[];archive.push({created:state.created,closed:Date.now(),records:state.records,sets:state.sets,drafts:state.drafts});const gym=state.gym;const officialRounds=state.officialRounds||[];state=emptyState();state.gym=gym;state.archive=archive;state.officialRounds=officialRounds;stopAudio();renderTabs();renderSelected();persist();$('copy-area').style.display='none';});
 window.addEventListener('focus',()=>{updateTimer();paintTimer()});document.addEventListener('visibilitychange',()=>{updateTimer();paintTimer()});window.addEventListener('pageshow',()=>{updateTimer();paintTimer()});
-restore();renderTabs();renderSelected();setInterval(()=>{updateTimer();paintTimer()},250);
+restore();renderTabs();renderSelected();officialSummary();setInterval(()=>{updateTimer();paintTimer()},250);
 </script>
 <script>
 // Aplicativo offline no GitHub Pages: só registra em HTTPS e não envia dados pessoais.
