@@ -37,8 +37,9 @@
 @media(prefers-color-scheme:dark){
   .exercise-advice{border-color:#ab6435;border-inline-start-color:#ffab66;background:#382417;color:#ffbf87}
 }
-#training-history summary,.advanced-options summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:700}
-.advanced-options summary{font-size:14px;color:var(--muted)}
+.diary-settings > summary,#training-history > summary{cursor:pointer;padding:10px 0;min-height:44px;font-weight:700}
+.diary-settings > summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.diary-settings[open] > summary{border-bottom:1px solid var(--border);margin-bottom:6px}
 .history-rounds{padding-inline-start:20px;margin:8px 0;font-size:14px}
 .history-rounds li{margin-bottom:8px}
 </style>
@@ -82,24 +83,22 @@
   <button class="btn primary full" type="button" id="close-train">FINALIZAR TREINO A E ARQUIVAR</button>
   <div id="round-message" class="hint" aria-live="polite" style="margin-top:9px">O treino só será fechado quando os oito exercícios estiverem completos.</div>
 </section>
-<section class="box" aria-label="Histórico e backup">
+<details class="box diary-settings">
+  <summary>Configurações</summary>
   <details id="training-history">
     <summary>Ver histórico</summary>
     <p id="history-summary" class="hint"></p>
     <ul id="history-rounds" class="history-rounds"></ul>
   </details>
   <button class="btn full" id="backup" type="button">Salvar backup</button>
-  <details class="advanced-options">
-    <summary>Opções avançadas</summary>
-    <button class="btn full" id="import-button" type="button">Restaurar backup</button>
-    <input id="import-file" type="file" accept=".json,application/json" hidden>
-    <button class="btn full" id="merge-round" type="button">Importar rodada</button>
-    <input id="merge-round-file" type="file" accept=".json,application/json" hidden>
-    <button class="btn full" id="new" type="button">Iniciar nova sessão</button>
-  </details>
+  <button class="btn full" id="import-button" type="button">Restaurar backup</button>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <button class="btn full" id="merge-round" type="button">Importar rodada</button>
+  <input id="merge-round-file" type="file" accept=".json,application/json" hidden>
+  <button class="btn full" id="new" type="button">Iniciar nova sessão</button>
   <div id="backup-status" class="hint" role="status"></div>
-</section>
-<footer class="footer">Programa aprovado em 22/11/2026. Versão 1.5.6 (histórico e backup simplificados), com proteção de rascunhos e importação de backup. O histórico do Ciclo 2 não é alterado por este diário. Confira execução, estabilidade lombar e recuperação. Se houver dor, interrompa o exercício.</footer>
+  <p class="hint">Versão 1.5.7</p>
+</details>
 </main>
 <script>
 'use strict';
